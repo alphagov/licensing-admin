@@ -2,6 +2,7 @@ from collections.abc import Generator, Iterator
 
 import docker
 import pytest
+from models.licence_application import LicenceApplicationFactory
 
 pytest.register_assert_rewrite("models.admin_app")
 from models.admin_app import AdminApp
@@ -35,11 +36,21 @@ def govuk_signon_mock(test_environment: DockerCompose) -> GovUkSignonMock:
 
 
 @pytest.fixture(scope="session")
-def local_authority_factory(test_environment: DockerCompose) -> Generator[LocalAuthorityFactory]:
+def document_db_url(test_environment: DockerCompose) -> str:
     host_port = test_environment.get_service_port("document_db", 10260)
     creds = f"{test_env['DOCUMENTDB_USER']}:{test_env['DOCUMENTDB_PASSWORD']}"
-    db_url = f"mongodb://{creds}@localhost:{host_port}/licensify?authSource=admin"
-    with LocalAuthorityFactory(db_url) as factory:
+    return f"mongodb://{creds}@localhost:{host_port}/licensify?authSource=admin"
+
+
+@pytest.fixture(scope="session")
+def local_authority_factory(document_db_url: str) -> Generator[LocalAuthorityFactory]:
+    with LocalAuthorityFactory(document_db_url) as factory:
+        yield factory
+
+
+@pytest.fixture(scope="session")
+def licence_application_factory(document_db_url: str) -> Generator[LicenceApplicationFactory]:
+    with LicenceApplicationFactory(document_db_url) as factory:
         yield factory
 
 

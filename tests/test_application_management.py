@@ -1,4 +1,31 @@
+from helpers.list_helpers import Column
 from models.admin_app import AdminApp
+
+
+def test_local_authority_can_view_application_list(admin_app: AdminApp, licence_application_factory) -> None:
+    # Given:
+    # - The database has applications for barnet
+    test_applications = licence_application_factory.create_x(10, Authority="barnet")
+    # When:
+    # - We log in as a local authority for barnet
+    user = admin_app.login_as_local_administrator_for_barnet()
+
+    # Then
+    # - The user  should see a list of applications including Applicant, Reference, Licence type, Collected, submitted
+    # process by, tacit?
+    admin_app.verify_login_occurred_correctly(user)
+    columns = [
+        Column(table_header="Authority Full Name", db_field_name="full_name"),
+        Column(table_header="Payment Provider", db_field_name="payment_provider"),
+        Column(table_header="Agency ID", db_field_name="agency_id"),
+        Column(
+            table_header="Logo",
+            db_field_name="image_base_64_encoded",
+        ),
+    ]
+    admin_app.verify_admin_data_table_matches_expected_data(
+        table_test_id="authorities", expected_objects=test_applications, columns=columns
+    )
 
 
 def test_unauthorised_user_is_redirected_to_login(admin_app: AdminApp):

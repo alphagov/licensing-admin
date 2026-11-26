@@ -11,7 +11,7 @@ def test_gds_admin_can_view_all_authorities(
     test_authorities = local_authority_factory.create_x(10)
 
     # When:
-    # - We login as a GDS superadmin user
+    # - We log in as a GDS superadmin user
     user = admin_app.login_as_gds_superadmin()
 
     # Then
