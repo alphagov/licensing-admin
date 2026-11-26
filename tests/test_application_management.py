@@ -5,7 +5,7 @@ from models.admin_app import AdminApp
 def test_local_authority_can_view_application_list(admin_app: AdminApp, licence_application_factory) -> None:
     # Given:
     # - The database has applications for barnet
-    test_applications = licence_application_factory.create_x(10, Authority="barnet")
+    test_applications = licence_application_factory.create_x(10, authority="barnet")
     # When:
     # - We log in as a local authority for barnet
     user = admin_app.login_as_local_administrator_for_barnet()
