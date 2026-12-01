@@ -15,16 +15,15 @@ def test_local_authority_can_view_application_list(admin_app: AdminApp, licence_
     # process by, tacit?
     admin_app.verify_login_occurred_correctly(user)
     columns = [
-        Column(table_header="Authority Full Name", db_field_name="full_name"),
-        Column(table_header="Payment Provider", db_field_name="payment_provider"),
-        Column(table_header="Agency ID", db_field_name="agency_id"),
-        Column(
-            table_header="Logo",
-            db_field_name="image_base_64_encoded",
-        ),
+        Column(table_header="Applicant", db_field_name="applicant"),
+        Column(table_header="Reference", db_field_name="reference"),
+        Column(table_header="Licence Type", db_field_name="licence_type"),
+        Column(table_header="Collected?", db_field_name="collected"),
+        Column(table_header="Process By", db_field_name="process_by"),
+        Column(table_header="Tacit?", db_field_name="tacit"),
     ]
     admin_app.verify_admin_data_table_matches_expected_data(
-        table_test_id="authorities", expected_objects=test_applications, columns=columns
+        table_test_id="applications", expected_objects=test_applications, columns=columns
     )
 
 

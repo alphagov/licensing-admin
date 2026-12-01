@@ -2,5 +2,30 @@
 {% block title %}{% endblock %}
 {% block content %}
     <p>Applications</p>
+    <table data-testid="applications">
+        <thead>
+        <tr>
+            <th>Applicant</th>
+            <th>Reference</th>
+            <th>Licence Type</th>
+            <th>Collected?</th>
+            <th>Submitted</th>
+            <th>Process By</th>
+            <th>Tacit?</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for application in applications %}
+            <tr>
+                <td>application.reference</td>
+                <td>application.licence_type</td>
+                <td>application.colleected</td>
+                <td>application.submitted</td>
+                <td>application.processBy</td>
+                <td>application.tacit</td>
+            </tr>
+        {% endfor %}
+        </tbody>
 
+    </table>
 {% endblock %}
