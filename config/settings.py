@@ -93,8 +93,21 @@ DOCUMENT_DB_CONN = (
 )
 
 DATABASES = {
-    "default": {"ENGINE": "django_mongodb_backend", "NAME": "licensify", "HOST": f"{DOCUMENT_DB_CONN}"},
+    "default": {
+        "ENGINE": "django_mongodb_backend",
+        "NAME": os.getenv("DOCUMENTDB_PERSONAL_NAME", "licensify"),
+        "HOST": DOCUMENT_DB_CONN,
+    },
+    "reference": {
+        "ENGINE": "django_mongodb_backend",
+        "NAME": os.getenv("DOCUMENTDB_REFERENCE_NAME", "licensify-refdata"),
+        "HOST": DOCUMENT_DB_CONN,
+    },
 }
+
+DATABASE_ROUTERS = [
+    "config.database_router.LicensifyDatabaseRouter",
+]
 
 DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
