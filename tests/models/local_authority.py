@@ -75,7 +75,7 @@ class LocalAuthority:
         }
 
 
-class LocalAuthorityFactory(BaseFactory):
+class LocalAuthorityFactory(BaseFactory[LocalAuthority]):
     collection_name = "authorities"
     model = LocalAuthority
 
@@ -83,7 +83,7 @@ class LocalAuthorityFactory(BaseFactory):
         super().__init__(db_url)
         self._payment_accounts = AuthorityPaymentAccountFactory(db_url)
 
-    def create(self):
+    def create(self) -> LocalAuthority:
         authority = super().create()
         account = self._payment_accounts.create(authority_url_slug=authority.url_slug)
         authority.payment_provider = account.payment_provider

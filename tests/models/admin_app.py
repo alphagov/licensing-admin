@@ -48,8 +48,8 @@ class AdminApp:
         self.browser.get_by_test_id("login").click()
         return user
 
-    def login_as_local_administrator_for_barnet(self):
-        user = self.govuk_signon_mock.mock_local_authority_for_barnet()
+    def login_as_local_administrator_for_authority(self, authority_slug):
+        user = self.govuk_signon_mock.mock_local_authority_for_authority(authority_slug=authority_slug)
         self.browser.goto(f"{self.app_url}/login")
         self.browser.get_by_test_id("login").click()
         return user

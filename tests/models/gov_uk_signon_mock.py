@@ -17,8 +17,8 @@ class GovUkSignonMock:
     def mock_gds_superuser_login(self):
         return self._mock_user_login(permissions={"Licensify": ["signin", "gdsadministrator"]})
 
-    def mock_local_authority_for_barnet(self):
-        return self._mock_user_login(permissions={"Licensify": ["signin", "barnet"]})
+    def mock_local_authority_for_authority(self, authority_slug):
+        return self._mock_user_login(permissions={"Licensify": ["signin", authority_slug]})
 
     def verify_signon_login_occurred_correctly(self):
         auth_code_requests = self.client.retrieve_recorded_requests(self.authorize_request)

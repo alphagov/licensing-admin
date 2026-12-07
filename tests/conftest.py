@@ -49,13 +49,13 @@ def document_db_url_personal_data(test_environment: DockerCompose) -> str:
     return f"mongodb://{creds}@localhost:{host_port}/licensify?authSource=admin"
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def local_authority_factory(document_db_url_ref_data: str) -> Generator[LocalAuthorityFactory]:
     with LocalAuthorityFactory(document_db_url_ref_data) as factory:
         yield factory
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def licence_application_factory(document_db_url_personal_data: str) -> Generator[LicenceApplicationFactory]:
     with LicenceApplicationFactory(document_db_url_personal_data) as factory:
         yield factory

@@ -109,8 +109,6 @@ DATABASE_ROUTERS = [
     "config.database_router.LicensifyDatabaseRouter",
 ]
 
-DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
-
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 

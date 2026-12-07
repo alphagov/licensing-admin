@@ -53,7 +53,7 @@ def test_authorised_user_without_gds_administrator_privileges_is_immediately_red
 ):
     # Given:
     # - Signed in as local authority for barnet and authority data exists
-    user = admin_app.login_as_local_administrator_for_barnet()
+    user = admin_app.login_as_local_administrator_for_authority(authority_slug="lancastershirington")
     local_authority_factory.create_x(1)
 
     # When:

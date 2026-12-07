@@ -2,13 +2,16 @@ from helpers.list_helpers import Column
 from models.admin_app import AdminApp
 
 
-def test_local_authority_can_view_application_list(admin_app: AdminApp, licence_application_factory) -> None:
+def test_local_authority_can_view_application_list(
+    admin_app: AdminApp, licence_application_factory, local_authority_factory
+) -> None:
     # Given:
-    # - The database has applications for barnet
-    test_applications = licence_application_factory.create_x(10, authority="barnet")
+    # - The database has applications for a local authority
+    test_authority = local_authority_factory.create_x(1)
+    test_applications = licence_application_factory.create_x(10, authority=test_authority[0].url_slug)
     # When:
-    # - We log in as a local authority for barnet
-    user = admin_app.login_as_local_administrator_for_barnet()
+    # - We log in for that local authority
+    user = admin_app.login_as_local_administrator_for_authority(test_authority[0].url_slug)
 
     # Then
     # - The user  should see a list of applications including Applicant, Reference, Licence type, Collected, submitted
@@ -43,7 +46,7 @@ def test_unauthorised_user_is_redirected_to_login(admin_app: AdminApp):
 def test_logged_in_user_that_logs_out_is_logged_out_correctly(admin_app: AdminApp):
     # Given:
     # - User logged in
-    user = admin_app.login_as_local_administrator_for_barnet()
+    user = admin_app.login_as_local_administrator_for_authority("chesteringhampton")
     # When
     # - The user signs out
     admin_app.log_out_current_user()
