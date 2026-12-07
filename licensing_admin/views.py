@@ -2,6 +2,7 @@ from common.models.authority import Authority
 
 # needed to stop it breaking when doing select_related("payment_account"))
 from common.models.authority_payment_account import AuthorityPaymentAccount  # noqa: F401
+from common.models.licence_application import LicenceApplication
 from django.http import HttpRequest
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
@@ -48,10 +49,18 @@ def authorities_list(request):
 @local_authority_view
 @require_GET
 def applications_list(request, authority_slug):
+    applications = []
+    # get authority
+    authority = Authority.objects.get(url_slug=authority_slug)
+    # get applications for that authority
+    applications = LicenceApplication.objects.filter(authority=authority.url_slug)
+    # either that query needs to skip expired applications or we need to ignore them here
+    # fetch relevant licences in one query
+    # join in memory
     return render(
         request,
         "licensing_admin/applications_list_page.html",
-        context={"applications": []},
+        context={"applications": applications},
     )
 
 

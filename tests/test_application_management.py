@@ -43,10 +43,11 @@ def test_unauthorised_user_is_redirected_to_login(admin_app: AdminApp):
     assert "login" in admin_app.current_page_title().lower()
 
 
-def test_logged_in_user_that_logs_out_is_logged_out_correctly(admin_app: AdminApp):
+def test_logged_in_user_that_logs_out_is_logged_out_correctly(admin_app: AdminApp, local_authority_factory):
     # Given:
-    # - User logged in
-    user = admin_app.login_as_local_administrator_for_authority("chesteringhampton")
+    # - User logged in to existing authority
+    test_authority = local_authority_factory.create_x(1)
+    user = admin_app.login_as_local_administrator_for_authority(test_authority[0].url_slug)
     # When
     # - The user signs out
     admin_app.log_out_current_user()
