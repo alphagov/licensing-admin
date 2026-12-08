@@ -2,6 +2,7 @@ from collections.abc import Generator, Iterator
 
 import docker
 import pytest
+from models.licence import LicenceFactory
 from models.licence_application import LicenceApplicationFactory
 
 pytest.register_assert_rewrite("models.admin_app")
@@ -58,6 +59,12 @@ def local_authority_factory(document_db_url_ref_data: str) -> Generator[LocalAut
 @pytest.fixture(scope="function")
 def licence_application_factory(document_db_url_personal_data: str) -> Generator[LicenceApplicationFactory]:
     with LicenceApplicationFactory(document_db_url_personal_data) as factory:
+        yield factory
+
+
+@pytest.fixture(scope="function")
+def licence_factory(document_db_url_ref_data: str) -> Generator[LicenceApplicationFactory]:
+    with LicenceFactory(document_db_url_ref_data) as factory:
         yield factory
 
 

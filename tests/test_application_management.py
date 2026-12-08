@@ -3,11 +3,16 @@ from models.admin_app import AdminApp
 
 
 def test_local_authority_can_view_application_list(
-    admin_app: AdminApp, licence_application_factory, local_authority_factory
+    admin_app: AdminApp, licence_application_factory, local_authority_factory, licence_factory
 ) -> None:
     # Given:
     # - The database has applications for a local authority
-    test_authority = local_authority_factory.create_x(1)
+    test_licences = licence_factory.create_x(5)
+    licence_codes = [licence.licence_code for licence in test_licences]
+    test_authority = local_authority_factory.create_x(
+        1, possible_licences=set(licence_codes), first_authority_has_all_licences=True
+    )
+
     test_applications = licence_application_factory.create_x(10, authority=test_authority[0].url_slug)
     # When:
     # - We log in for that local authority
