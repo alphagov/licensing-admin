@@ -53,7 +53,7 @@ extend-select = [
 ]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
-
+pythonpath = [".", "licensing_common"]
 
 [tool.uv.sources]
 licensing_common = { path = "./licensing_common", package = false }

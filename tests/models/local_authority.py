@@ -49,7 +49,7 @@ class Licence:
 
 
 class LocalAuthority:
-    def __init__(self, licence_codes: set[str] | None):
+    def __init__(self, licence_codes: set[str] | None = None):
         self.agency_id = fake.random_int()
         self.authority_contact_details_holder = AuthorityContactDetailsHolder()
         self.countries = random.choice(["England", "Wales", "NI", "Scotland"])
