@@ -81,25 +81,29 @@ class LocalAuthorityFactory(BaseFactory[LocalAuthority]):
         super().__init__(db_url)
         self._payment_accounts = AuthorityPaymentAccountFactory(db_url)
 
-    def create(self, licences_offered: set[str] | None = None) -> LocalAuthority:
-        authority = super().create(licence_codes=licences_offered)
+    def create(self, **kwargs) -> LocalAuthority:
+        authority = super().create(**kwargs)
         account = self._payment_accounts.create(authority_url_slug=authority.url_slug)
         authority.payment_provider = account.payment_provider
         return authority
 
     def create_x(
-        self, x: int, possible_licences: set[str] | None = None, first_authority_has_all_licences: bool = False
+        self,
+        x: int,
+        possible_licences: set[str] | None = None,
+        first_authority_has_all_licences: bool = False,
+        **kwargs,
     ) -> list[LocalAuthority]:
         if not possible_licences:
-            return super().create_x(x)
+            return super().create_x(x, **kwargs)
 
         local_authorities = []
         for i in range(x):
             if first_authority_has_all_licences and i == 0:
-                local_authorities.append(self.create(possible_licences))
+                local_authorities.append(self.create(licence_codes=possible_licences, **kwargs))
 
             else:  # random number of random licences
                 number_of_licences_to_add = random.randint(1, len(possible_licences))
                 selection_of_licences = random.choices(list(possible_licences), k=number_of_licences_to_add)
-                local_authorities.append(self.create(selection_of_licences))
+                local_authorities.append(self.create(licence_codes=selection_of_licences, **kwargs))
         return local_authorities

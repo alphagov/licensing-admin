@@ -13,7 +13,9 @@ def test_local_authority_can_view_application_list(
         1, possible_licences=set(licence_codes), first_authority_has_all_licences=True
     )
 
-    test_applications = licence_application_factory.create_x(10, authority=test_authority[0].url_slug)
+    test_applications = licence_application_factory.create_x(
+        10, authority=test_authority[0].url_slug, possible_licences=set(licence_codes)
+    )
     # When:
     # - We log in for that local authority
     user = admin_app.login_as_local_administrator_for_authority(test_authority[0].url_slug)

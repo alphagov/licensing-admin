@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 from faker import Faker
+from faker.generator import random
 
 from models.base_factory import BaseFactory
 from models.shared_models import PaymentAmount, SupportingDocumentDefinition
@@ -72,11 +73,13 @@ class ApplicationStatus:
 
 
 class LicenceApplication:
-    def __init__(self, authority: str | None = None):
+    def __init__(
+        self, authority: str = fake.county().lower().replace(" ", "-"), licence: str = fake.numerify(text="####-#-#")
+    ):
         current_time = datetime.now(UTC)
         self.applicant_email = fake.email()
-        self.authority = authority or fake.county().lower().replace(" ", "-")
-        self.licence = fake.numerify(text="####-#-#")
+        self.authority = authority
+        self.licence = licence
         self.has_supporting_documents_online = True
         self.application_pdf = SupportingDocument()
         self.service = Service(licence_code=self.licence)
@@ -125,3 +128,12 @@ class LicenceApplication:
 class LicenceApplicationFactory(BaseFactory):
     collection_name = "applications"
     model = LicenceApplication
+
+    def create_x(self, x: int, possible_licences: set[str] | None = None, **kwargs) -> list[LicenceApplication]:
+        if not possible_licences:
+            return super().create_x(x, **kwargs)
+        licence_applications = []
+        for _ in range(x):
+            licence = random.choices(list(possible_licences))[0]
+            licence_applications.append(self.create(licence=licence, **kwargs))
+        return licence_applications
