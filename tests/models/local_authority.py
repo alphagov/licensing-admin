@@ -33,8 +33,8 @@ class AuthorityContactDetailsHolder:
 
 
 class Licence:
-    def __init__(self):
-        self.licence_code = fake.numerify(text="####-#-#")
+    def __init__(self, licence_code: str = fake.numerify(text="####-#-#")):
+        self.licence_code = licence_code
         self.offered_by_authority = True
         self.using_gov_uk = True
         self.local_authority_url = fake.url()
@@ -49,15 +49,13 @@ class Licence:
 
 
 class LocalAuthority:
-    def __init__(
-        self,
-    ):
+    def __init__(self, licence_codes: set[str] | None):
         self.agency_id = fake.random_int()
         self.authority_contact_details_holder = AuthorityContactDetailsHolder()
         self.countries = random.choice(["England", "Wales", "NI", "Scotland"])
         self.full_name = fake.unique.county()
         self.image_base_64_encoded = base64.b64encode(fake.binary(length=32)).decode("utf-8")
-        self.licence_details = Licence()
+        self.licence_details = [Licence()] if licence_codes is None else [Licence(code) for code in licence_codes]
         self.snac_codes = fake.hexify(text="^^^^", upper=True)
         self.url_slug = self.full_name.lower().replace(" ", "-")
 
@@ -68,7 +66,7 @@ class LocalAuthority:
             "countries": [self.countries],
             "fullName": self.full_name,
             "imageBase64encoded": self.image_base_64_encoded,
-            "licenceDetails": [self.licence_details.to_json()],
+            "licenceDetails": [details.to_json() for details in self.licence_details],
             "name": self.full_name,
             "snacCodes": [self.snac_codes],
             "urlSlug": self.url_slug,
@@ -83,8 +81,25 @@ class LocalAuthorityFactory(BaseFactory[LocalAuthority]):
         super().__init__(db_url)
         self._payment_accounts = AuthorityPaymentAccountFactory(db_url)
 
-    def create(self) -> LocalAuthority:
-        authority = super().create()
+    def create(self, licences_offered: set[str] | None = None) -> LocalAuthority:
+        authority = super().create(licence_codes=licences_offered)
         account = self._payment_accounts.create(authority_url_slug=authority.url_slug)
         authority.payment_provider = account.payment_provider
         return authority
+
+    def create_x(
+        self, x: int, possible_licences: set[str] | None = None, first_authority_has_all_licences: bool = False
+    ) -> list[LocalAuthority]:
+        if not possible_licences:
+            return super().create_x(x)
+
+        local_authorities = []
+        for i in range(x):
+            if first_authority_has_all_licences and i == 0:
+                local_authorities.append(self.create(possible_licences))
+
+            else:  # random number of random licences
+                number_of_licences_to_add = random.randint(1, len(possible_licences))
+                selection_of_licences = random.choices(list(possible_licences), k=number_of_licences_to_add)
+                local_authorities.append(self.create(selection_of_licences))
+        return local_authorities
